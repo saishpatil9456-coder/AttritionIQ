@@ -1,5 +1,5 @@
 import os, requests, pandas as pd, streamlit as st
-API = os.getenv("API_URL", "http://localhost:8000"); KEY = os.getenv("API_KEY", "")
+API = os.getenv("API_URL", "https://attritioniq-1.onrender.com"); KEY = os.getenv("API_KEY", "")
 H = {"X-API-Key": KEY, "X-Actor": "dashboard"}
 st.set_page_config(page_title="AttritionIQ", page_icon="📉", layout="wide")
 
