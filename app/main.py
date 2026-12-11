@@ -79,6 +79,21 @@ def create_employee(data: EmployeeIn, db: Session = Depends(get_db), who: str = 
 @app.post("/employees/bulk", dependencies=auth)
 async def bulk(file: UploadFile = File(...), score: bool = True, db: Session = Depends(get_db), who: str = Depends(actor)):
     df = pd.read_csv(io.BytesIO(await file.read())); ok, errors = 0, []
+    df.columns = df.columns.str.strip()
+
+# Support IBM Kaggle dataset employee ID
+if "external_id" not in df.columns:
+    if "EmployeeNumber" in df.columns:
+        df = df.rename(
+            columns={"EmployeeNumber": "external_id"}
+        )
+    elif "employee_number" in df.columns:
+        df = df.rename(
+            columns={"employee_number": "external_id"}
+        )
+
+if "external_id" in df.columns:
+    df["external_id"] = df["external_id"].astype(str)
     for i, rec in enumerate(df.to_dict("records")):
         try: e = upsert(db, EmployeeIn(**rec))
         except ValidationError as ex: errors.append({"row": i + 2, "error": ex.errors()[0]["msg"], "field": str(ex.errors()[0]["loc"])}); continue
